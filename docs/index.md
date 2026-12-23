@@ -28,7 +28,7 @@ it can edit `axvora.toml` in the project root, but only after the real
 | Overview, workbench usage, routes, limits, boundary | [README](../README.md) |
 | Repository instructions (optional client, no duplicated framework logic, no GUI yet) | [AGENTS](../AGENTS.md) |
 | Security policy and vulnerability reporting | [SECURITY](../SECURITY.md) |
-| Server library and HTTP routes | [src/](../src/) |
+| Server library and HTTP routes | [src/lib.rs](../src/lib.rs) |
 | Binary entry (`--self-test`, bind/CLI flags) | [src/main.rs](../src/main.rs) |
 | Tests | [tests/server_tests.rs](../tests/server_tests.rs) |
 | License | [LICENSE](../LICENSE) |
