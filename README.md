@@ -1,8 +1,88 @@
 # AXVORA Studio
 
 AXVORA Studio is the optional graphical developer experience for composing and
-operating AXVORA projects. This repository establishes the product boundary;
-it intentionally contains no GUI implementation or runtime package yet.
+operating AXVORA projects. This repository currently contains a minimal,
+dependency-free local workbench; it is not a full IDE.
+
+## Local workbench
+
+`server.py` is a web view of an AXVORA project, read-only by default. It uses
+only the Python standard library (`http.server` plus inline HTML/CSS) and
+renders the existing CLI's own output where it can: `axvora doctor --json`,
+`axvora new --help`, and `axvora --help`. It never duplicates framework
+validation or service lifecycle logic. With `--allow-edit` it can also edit
+`axvora.toml`, but only after the real `axvora config check` accepts the
+proposed content.
+
+```sh
+# from an AXVORA project directory (or pass --project)
+python3 /path/to/studio/server.py --port 8765
+
+# explicit CLI and project
+python3 server.py --project ../my-app --bin ../axvora/target/debug/axvora
+
+# opt in to guarded configuration editing
+python3 server.py --project ../my-app --allow-edit
+```
+
+Options: `--bind` (default `127.0.0.1`), `--port` (default `8765`, `0` picks a
+free port), `--project`, `--bin`, `--timeout`, `--allow-edit`, and
+`--self-test`.
+
+Pages:
+
+| Route | What it shows |
+| --- | --- |
+| `/` | Project path, CLI path, doctor summary, next steps |
+| `/doctor` | Readiness checks, full doctor JSON, and the JSON contract |
+| `/config` | Current `axvora.toml`, its CLI validation, and (with `--allow-edit`) the guarded edit form |
+| `/new` | Live `axvora new --help` output and the documented invocation |
+| `/commands` | Live top-level help, command reference, doctor contract |
+| `/api/doctor` | The raw doctor report as JSON (`503` without a CLI, `502` on bad JSON) |
+| `/healthz` | Small JSON liveness response |
+
+What is graphical: the HTML pages and their styling in a local browser. What
+can be inspected: doctor readiness, the service startup order, CLI help, the
+JSON contract, and the current `axvora.toml` with its validation result. What
+can be edited: only `axvora.toml` in the project root, and only when the server
+was started with `--allow-edit`. What is optional: the workbench is a client of
+the CLI; projects build and run without it.
+
+Guarded editing:
+
+- The path must be exactly `axvora.toml` in the project root. Absolute paths,
+  traversal, subdirectories, and symlinks are rejected, and the canonical path
+  must stay inside the project.
+- Proposed content is written to a temporary file in the project and checked by
+  `axvora config check --file ...`; the real CLI's diagnostics are shown and
+  nothing is written when it reports an error.
+- The form carries a single-use confirmation token minted per page view, and
+  the request must have a loopback `Host` header (and a matching `Origin` when
+  one is sent). Request bodies are capped at 64 KiB.
+- A successful edit copies the old file to `axvora.toml.bak` and replaces the
+  target atomically (same-directory temp file + rename), so a failure leaves the
+  original untouched.
+
+Limits and safety:
+
+- Binds to loopback by default. There is no authentication, so do not expose it
+  to an untrusted network (`--bind` elsewhere prints a warning). Editing is
+  intended for a single developer on the local machine.
+- The CLI runs without a shell, with a 10 second default timeout and output
+  clipped at 64 KiB per stream.
+- No external assets, fonts, JavaScript framework, npm, telemetry, or secrets.
+- Dynamic CLI output and file contents are HTML-escaped before rendering; the
+  request body is not logged.
+- Editing is off by default; without `--allow-edit` the workbench is read-only
+  and POST requests to `/config` are refused.
+
+Tests (standard library only):
+
+```sh
+python3 -m unittest discover -s tests -t . -v
+python3 server.py --self-test
+```
+
 
 ## Boundary
 
