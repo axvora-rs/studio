@@ -1,28 +1,32 @@
 # AXVORA Studio
 
 AXVORA Studio is the optional graphical developer experience for composing and
-operating AXVORA projects. This repository currently contains a minimal,
-dependency-free local workbench; it is not a full IDE.
+operating AXVORA projects. This repository currently contains a minimal local
+workbench; it is not a full IDE.
 
 ## Local workbench
 
-`server.py` is a web view of an AXVORA project, read-only by default. It uses
-only the Python standard library (`http.server` plus inline HTML/CSS) and
-renders the existing CLI's own output where it can: `axvora doctor --json`,
-`axvora new --help`, and `axvora --help`. It never duplicates framework
-validation or service lifecycle logic. With `--allow-edit` it can also edit
-`axvora.toml`, but only after the real `axvora config check` accepts the
-proposed content.
+`axvora-studio` is a Rust (Axum + Tokio) web view of an AXVORA project,
+read-only by default. It renders the existing CLI's own output where it can:
+`axvora doctor --json`, `axvora new --help`, and `axvora --help`. It never
+duplicates framework validation or service lifecycle logic. With `--allow-edit`
+it can also edit `axvora.toml`, but only after the real `axvora config check`
+accepts the proposed content.
 
 ```sh
+# build once
+cargo build --release
+
 # from an AXVORA project directory (or pass --project)
-python3 /path/to/studio/server.py --port 8765
+cargo run -- --port 8765
+# or
+./target/release/axvora-studio --port 8765
 
 # explicit CLI and project
-python3 server.py --project ../my-app --bin ../axvora/target/debug/axvora
+cargo run -- --project ../my-app --bin ../axvora/target/debug/axvora
 
 # opt in to guarded configuration editing
-python3 server.py --project ../my-app --allow-edit
+cargo run -- --project ../my-app --allow-edit
 ```
 
 Options: `--bind` (default `127.0.0.1`), `--port` (default `8765`, `0` picks a
@@ -76,11 +80,13 @@ Limits and safety:
 - Editing is off by default; without `--allow-edit` the workbench is read-only
   and POST requests to `/config` are refused.
 
-Tests (standard library only):
+Tests:
 
 ```sh
-python3 -m unittest discover -s tests -t . -v
-python3 server.py --self-test
+cargo test
+cargo run -- --self-test
+cargo fmt --all -- --check
+cargo clippy --all-targets --all-features -- -D warnings
 ```
 
 

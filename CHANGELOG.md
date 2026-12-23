@@ -14,10 +14,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Added
 
 - Optional studio dev server (`c6e6202`)
+- Rust `axvora-studio` workbench (Axum + Tokio) preserving the HTTP API,
+  guarded `axvora.toml` editing, and self-test surface of the former Python
+  server.
 
 ### Changed
 
 - Version policy: `0.0.1 -> 0.0.2 -> 0.2.1` is authoritative; the crates.io `0.1.0`/`0.2.0` artifacts are premature and preserved, never yanked.
+- Replaced `server.py` / `tests/test_server.py` with the Rust binary and
+  `tests/server_tests.rs`.
 
 ## [0.0.1] - 2026-12-19
 

@@ -8,18 +8,18 @@ Discovery entry point for the `studio` repository.
 ## What exists today
 
 AXVORA Studio is the optional graphical developer experience for composing and
-operating AXVORA projects. The repository currently contains a minimal,
-dependency-free local workbench, not a full IDE: there is no GUI application
-yet. A future UI is gated on the readiness criteria in the
+operating AXVORA projects. The repository currently contains a minimal local
+workbench, not a full IDE: there is no GUI application yet. A future UI is
+gated on the readiness criteria in the
 [README](../README.md#readiness-criteria) (project-manifest contract, CLI/API
 surface, persistence model, platform targets, accessibility).
 
-The workbench is `server.py`, a local web view of an AXVORA project served over
-loopback. It is read-only by default: it renders the AXVORA CLI's own output
-(`axvora doctor --json`, `axvora new --help`, `axvora --help`) rather than
-reimplementing framework logic. With `--allow-edit` it can edit `axvora.toml` in
-the project root, but only after the real `axvora config check` accepts the
-proposed content. It uses only the Python standard library.
+The workbench is the `axvora-studio` binary (Axum + Tokio), a local web view of
+an AXVORA project served over loopback. It is read-only by default: it renders
+the AXVORA CLI's own output (`axvora doctor --json`, `axvora new --help`,
+`axvora --help`) rather than reimplementing framework logic. With `--allow-edit`
+it can edit `axvora.toml` in the project root, but only after the real
+`axvora config check` accepts the proposed content.
 
 ## Entry points
 
@@ -28,17 +28,20 @@ proposed content. It uses only the Python standard library.
 | Overview, workbench usage, routes, limits, boundary | [README](../README.md) |
 | Repository instructions (optional client, no duplicated framework logic, no GUI yet) | [AGENTS](../AGENTS.md) |
 | Security policy and vulnerability reporting | [SECURITY](../SECURITY.md) |
-| Server entry point (routes, guarded editing, self-test) | [server.py](../server.py) |
-| Tests | [tests/test_server.py](../tests/test_server.py) |
+| Server library and HTTP routes | [src/](../src/) |
+| Binary entry (`--self-test`, bind/CLI flags) | [src/main.rs](../src/main.rs) |
+| Tests | [tests/server_tests.rs](../tests/server_tests.rs) |
 | License | [LICENSE](../LICENSE) |
 
 ## How to verify
 
-Standard library only; run from this repository:
+From this repository:
 
 ```sh
-python3 -m unittest discover -s tests -t . -v
-python3 server.py --self-test
+cargo test
+cargo run -- --self-test
+cargo fmt --all -- --check
+cargo clippy --all-targets --all-features -- -D warnings
 ```
 
 Do not expose the workbench to an untrusted network: it binds to loopback by
