@@ -1,0 +1,18 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    uses: axvora-rs/.github/.github/workflows/rust-ci.yml@bdce2434e6f1d485c8f1291835976a9c86bb1f97
+    with:
+      toolchain: stable
+      msrv: '1.94.0'
+      clippy-all-features-targets: '--lib'
