@@ -11,6 +11,7 @@ SECURITY.md
 docs/**
 Cargo.toml
 Cargo.lock
+deny.toml
 src/**
 tests/**
 tools/confidentiality/**
