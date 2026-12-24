@@ -344,13 +344,7 @@ fn test_output_is_bounded() {
 #[test]
 fn test_timeout_is_reported() {
     let shell = which_shell();
-    let result = run_cli(
-        Some(&shell),
-        &["-c", "sleep 2"],
-        Path::new("."),
-        1,
-        100,
-    );
+    let result = run_cli(Some(&shell), &["-c", "sleep 2"], Path::new("."), 1, 100);
     assert!(result.returncode.is_none());
     assert!(result.error.unwrap().contains("timed out"));
 }
