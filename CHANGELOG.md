@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-26
+
+Engineering quality & release checkpoint. Patch-line candidate on top of `0.2.2` (not published to crates.io).
+
+### Fixed
+
+- Configuration writes are atomic (backup via temp file + rename) and
+  permission-preservation failures are now propagated instead of ignored.
+
+### Changed
+
+- Coordinated workspace version bump to `0.2.3`.
+- Removed unused `serde` dependency.
+
 ## [0.2.2] - 2026-12-24
 
 Foundation Consolidation & Developer Adoption. Documentation / studio workspace version alignment.
