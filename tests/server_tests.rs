@@ -513,9 +513,11 @@ impl EditFixture {
     }
 
     fn edit(&self, content: &str, path: &str, token: Option<&str>) -> axvora_studio::EditOutcome {
-        let token = token
-            .map(|t| t.to_owned())
-            .unwrap_or_else(|| self.workbench.issue_token());
+        let token = token.map(|t| t.to_owned()).unwrap_or_else(|| {
+            self.workbench
+                .issue_token()
+                .unwrap_or_else(|error| panic!("issue confirmation token: {error}"))
+        });
         apply_config_edit(&self.workbench, Some(path), Some(content), Some(&token))
     }
 
@@ -602,7 +604,10 @@ fn test_missing_wrong_and_replayed_tokens_rejected() {
         .status,
         403
     );
-    let token = fx.workbench.issue_token();
+    let token = fx
+        .workbench
+        .issue_token()
+        .unwrap_or_else(|error| panic!("issue confirmation token: {error}"));
     assert_eq!(
         fx.edit(
             &VALID_CONFIG.replace("shop", "store"),
@@ -627,7 +632,11 @@ fn test_editing_is_disabled_without_the_flag() {
         &read_only,
         Some("axvora.toml"),
         Some(VALID_CONFIG),
-        Some(&read_only.issue_token()),
+        Some(
+            &read_only
+                .issue_token()
+                .unwrap_or_else(|error| panic!("issue confirmation token: {error}")),
+        ),
     );
     assert_eq!(outcome.status, 403);
     assert!(outcome.message.contains("--allow-edit"));
@@ -647,7 +656,10 @@ fn test_write_failure_leaves_no_partial_file() {
     let fx = EditFixture::new();
     // Simulate failure by targeting a non-writable directory via a custom path
     // that still resolves — use a read-only directory when possible.
-    let token = fx.workbench.issue_token();
+    let token = fx
+        .workbench
+        .issue_token()
+        .unwrap_or_else(|error| panic!("issue confirmation token: {error}"));
     // Make the project directory non-writable so atomic rename fails after validation.
     #[cfg(unix)]
     {

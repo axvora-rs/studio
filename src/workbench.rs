@@ -61,12 +61,13 @@ impl Workbench {
     }
 
     /// Mint a single-use confirmation token for one edit form.
-    pub fn issue_token(&self) -> String {
-        let token = random_token();
+    pub fn issue_token(&self) -> std::io::Result<String> {
+        let token = random_token()?;
         let expiry = Instant::now() + Duration::from_secs(TOKEN_TTL_SECS);
-        let Ok(mut guard) = self.tokens.lock() else {
-            return token;
-        };
+        let mut guard = self
+            .tokens
+            .lock()
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
         let now = Instant::now();
         guard.retain(|_, exp| *exp > now);
         while guard.len() >= MAX_PENDING_TOKENS {
@@ -77,7 +78,7 @@ impl Workbench {
             }
         }
         guard.insert(token.clone(), expiry);
-        token
+        Ok(token)
     }
 
     /// Validate and burn a token; a token never authorises a second edit.
@@ -99,8 +100,25 @@ impl Workbench {
     }
 }
 
-fn random_token() -> String {
+fn random_token() -> std::io::Result<String> {
+    random_token_with(|bytes| getrandom::fill(bytes).map_err(|error| error.to_string()))
+}
+
+fn random_token_with(
+    fill: impl FnOnce(&mut [u8]) -> Result<(), String>,
+) -> std::io::Result<String> {
     let mut bytes = [0u8; 32];
-    let _ = getrandom::fill(&mut bytes);
-    URL_SAFE_NO_PAD.encode(bytes)
+    fill(&mut bytes).map_err(std::io::Error::other)?;
+    Ok(URL_SAFE_NO_PAD.encode(bytes))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn token_generation_fails_closed_when_entropy_fails() {
+        let token = random_token_with(|_| Err("entropy unavailable".to_owned()));
+        assert!(token.is_err());
+    }
 }

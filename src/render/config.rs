@@ -146,11 +146,11 @@ pub fn render_config_page(workbench: &Workbench) -> String {
             "fail",
         )
     } else {
-        let token = workbench.issue_token();
-        card(
-            "Edit configuration",
-            &format!(
-                r#"<form method="post" action="/config">
+        match workbench.issue_token() {
+            Ok(token) => card(
+                "Edit configuration",
+                &format!(
+                    r#"<form method="post" action="/config">
   <input type="hidden" name="token" value="{}">
   <input type="hidden" name="path" value="{}">
   <p><label for="content">Proposed <code>{}</code></label></p>
@@ -160,14 +160,20 @@ pub fn render_config_page(workbench: &Workbench) -> String {
 <p class="muted">The AXVORA CLI validates the content before anything is written.
 The current file is copied to <code>{}</code> and replaced
 atomically (temp file + rename).</p>"#,
-                e(&token),
-                e(name),
-                e(name),
-                e(&content),
-                e(format!("{name}{BACKUP_SUFFIX}"))
+                    e(&token),
+                    e(name),
+                    e(name),
+                    e(&content),
+                    e(format!("{name}{BACKUP_SUFFIX}"))
+                ),
+                "plain",
             ),
-            "plain",
-        )
+            Err(_) => card(
+                "Edit configuration",
+                r#"<p class="error">Could not create a secure confirmation token. Configuration editing is unavailable.</p>"#,
+                "fail",
+            ),
+        }
     };
 
     let mode = if workbench.allow_edit {

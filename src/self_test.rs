@@ -145,11 +145,10 @@ pub fn run_self_test() -> i32 {
         resolve_config_target(&PathBuf::from("."), Some("../escape.toml")).is_err();
     checks.push(("path traversal rejected", traversal_rejected));
 
-    let token = workbench.issue_token();
-    checks.push((
-        "confirmation token is single use",
-        workbench.consume_token(Some(&token)) && !workbench.consume_token(Some(&token)),
-    ));
+    let token_check = workbench.issue_token().is_ok_and(|token| {
+        workbench.consume_token(Some(&token)) && !workbench.consume_token(Some(&token))
+    });
+    checks.push(("confirmation token is single use", token_check));
     checks.push((
         "editing is opt-in",
         apply_config_edit(&workbench, Some("axvora.toml"), Some(""), None).status == 403,
